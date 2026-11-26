@@ -5,7 +5,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { Flash } from "@/components/Flash";
 import { Icon } from "@/components/Icon";
 import { Avatar, EmptyState, RoleBadge, StatCard } from "@/components/ui";
-import { JoinClassForm } from "@/components/JoinCode";
+import { StudentHome } from "./StudentHome";
 
 function greeting() {
   const h = Number(new Date().toLocaleString("en-US", { timeZone: "Asia/Almaty", hour: "numeric", hour12: false }));
@@ -27,117 +27,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   // ---------------- Ученик ----------------
   if (profile.role === "student") {
-    const [{ data: classesData }, { data: assignmentsData }, { data: subsData }] = await Promise.all([
-      supabase.from("classes").select("id, name"),
-      supabase.from("assignments").select("id, title, due_at, max_score, classes(name)").order("due_at", { ascending: true, nullsFirst: false }),
-      supabase
-        .from("submissions")
-        .select("assignment_id, status, score, graded_at, assignments(title, max_score)")
-        .eq("student_id", profile.id),
-    ]);
-    const classes = (classesData ?? []) as Row[];
-    const assignments = (assignmentsData ?? []) as Row[];
-    const subs = (subsData ?? []) as Row[];
-    const byAssignment = new Map(subs.map((s) => [s.assignment_id, s]));
-    const todo = assignments.filter((a) => {
-      const s = byAssignment.get(a.id);
-      return !s || s.status === "returned";
-    });
-    const graded = subs.filter((s) => s.status === "graded");
-    const avg = graded.length
-      ? Math.round(graded.reduce((sum, s) => sum + (s.score / (s.assignments?.max_score || 1)) * 100, 0) / graded.length)
-      : null;
-    const recent = [...graded].sort((a, b) => String(b.graded_at).localeCompare(String(a.graded_at))).slice(0, 5);
-
-    return (
-      <div className="space-y-6">
-        <div>
-          <h1>{hello}</h1>
-          <p className="mt-1 text-slate-500">Вот что происходит с вашей учёбой.</p>
-        </div>
-        <Flash error={sp.error} ok={sp.ok} />
-
-        {classes.length === 0 && (
-          <div className="card border-indigo-200 bg-gradient-to-br from-indigo-50 to-white">
-            <div className="mb-4 flex items-start gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-600 text-white">
-                <Icon name="sparkles" />
-              </div>
-              <div>
-                <h2>Вступите в свой класс</h2>
-                <p className="muted mt-0.5">Введите код, который дал учитель, — и вам откроются уроки и задания.</p>
-              </div>
-            </div>
-            <JoinClassForm back="/" />
-          </div>
-        )}
-
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-          <StatCard icon="layers" label="Мои классы" value={classes.length} href="/classes" />
-          <StatCard icon="clipboard" label="Нужно сдать" value={todo.length} tone="amber" />
-          <StatCard icon="award" label="Средний результат" value={avg === null ? "—" : `${avg}%`} tone="emerald" href="/grades" />
-        </div>
-
-        <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-          <section className="card-flat">
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-              <h2>Нужно сделать</h2>
-              {todo.length > 0 && <span className="badge bg-amber-100 text-amber-800">{todo.length}</span>}
-            </div>
-            {todo.length === 0 ? (
-              <EmptyState icon="check" title="Все задания сданы" text="Отличная работа! Новые задания появятся здесь." />
-            ) : (
-              <ul className="divide-y divide-slate-100">
-                {todo.slice(0, 8).map((a) => {
-                  const overdue = a.due_at && new Date(a.due_at) < new Date();
-                  return (
-                    <li key={a.id}>
-                      <Link href={`/assignments/${a.id}`} className="flex items-center gap-4 px-5 py-3.5 text-slate-900 no-underline transition hover:bg-slate-50">
-                        <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${overdue ? "bg-red-50 text-red-600" : "bg-indigo-50 text-indigo-600"}`}>
-                          <Icon name="clipboard" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate font-medium">{a.title}</div>
-                          <div className={`text-xs ${overdue ? "text-red-600" : "text-slate-500"}`}>
-                            {a.classes?.name} · {a.due_at ? `до ${formatDate(a.due_at)}` : "без срока"}
-                          </div>
-                        </div>
-                        <StatusBadge status={byAssignment.get(a.id)?.status} />
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
-
-          <section className="card-flat">
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-              <h2>Последние оценки</h2>
-              <Link href="/grades" className="text-sm font-medium">Все</Link>
-            </div>
-            {recent.length === 0 ? (
-              <EmptyState icon="award" title="Пока нет оценок" text="Когда учитель проверит работу, оценка появится здесь." />
-            ) : (
-              <ul className="divide-y divide-slate-100">
-                {recent.map((s) => {
-                  const pct = Math.round((s.score / (s.assignments?.max_score || 1)) * 100);
-                  const tone = pct >= 85 ? "bg-emerald-100 text-emerald-700" : pct >= 60 ? "bg-amber-100 text-amber-700" : "bg-red-100 text-red-700";
-                  return (
-                    <li key={s.assignment_id}>
-                      <Link href={`/assignments/${s.assignment_id}`} className="flex items-center justify-between gap-3 px-5 py-3.5 text-slate-900 no-underline transition hover:bg-slate-50">
-                        <span className="truncate">{s.assignments?.title}</span>
-                        <span className={`badge text-sm ${tone}`}>{s.score} / {s.assignments?.max_score}</span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
-        </div>
-      </div>
-    );
+    return <StudentHome supabase={supabase} profile={profile} hello={hello} flash={sp} />;
   }
 
   // ---------------- Учитель / админ ----------------

@@ -4,14 +4,17 @@ import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth";
 import { withMsg } from "@/lib/utils";
 
+const dir = (v: FormDataEntryValue | null) => (["code", "math", "games"].includes(String(v)) ? String(v) : "other");
+
 export async function createClass(formData: FormData) {
   const { supabase } = await requireRole("admin");
   const name = String(formData.get("name") ?? "").trim();
   const teacherId = String(formData.get("teacher_id") ?? "") || null;
-  if (!name) redirect(withMsg("/admin/classes", "error", "Введите название класса"));
-  const { data, error } = await supabase.from("classes").insert({ name, teacher_id: teacherId }).select("id").single();
+  const direction = dir(formData.get("direction"));
+  if (!name) redirect(withMsg("/admin/classes", "error", "Введите название группы"));
+  const { data, error } = await supabase.from("classes").insert({ name, teacher_id: teacherId, direction }).select("id").single();
   if (error) redirect(withMsg("/admin/classes", "error", error.message));
-  redirect(withMsg(`/admin/classes/${data.id}`, "ok", "Класс создан. Добавьте учеников."));
+  redirect(withMsg(`/admin/classes/${data.id}`, "ok", "Группа создана. Добавьте учеников и курсы."));
 }
 
 export async function updateClass(formData: FormData) {
@@ -19,8 +22,10 @@ export async function updateClass(formData: FormData) {
   const id = String(formData.get("id"));
   const name = String(formData.get("name") ?? "").trim();
   const teacherId = String(formData.get("teacher_id") ?? "") || null;
+  const direction = dir(formData.get("direction"));
+  const description = String(formData.get("description") ?? "").trim();
   const path = `/admin/classes/${id}`;
-  const { error } = await supabase.from("classes").update({ name, teacher_id: teacherId }).eq("id", id);
+  const { error } = await supabase.from("classes").update({ name, teacher_id: teacherId, direction, description }).eq("id", id);
   if (error) redirect(withMsg(path, "error", error.message));
   revalidatePath(path);
   redirect(withMsg(path, "ok", "Сохранено"));

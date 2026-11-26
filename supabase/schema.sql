@@ -352,3 +352,9 @@ create policy "step_answers_editors" on public.step_answers for all to authentic
 
 create policy "step_progress_select" on public.step_progress for select to authenticated
   using (student_id = auth.uid() or public.can_edit_class(public.step_class(step_id)));
+
+-- Направление группы (как на лендинге Шаңырақ Code)
+alter table public.classes add column if not exists direction text not null default 'other';
+alter table public.classes drop constraint if exists classes_direction_check;
+alter table public.classes add constraint classes_direction_check check (direction in ('code', 'math', 'games', 'other'));
+alter table public.classes add column if not exists description text not null default '';

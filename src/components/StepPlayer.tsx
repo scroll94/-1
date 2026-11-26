@@ -137,7 +137,7 @@ export function StepPlayer({
                   Следующий урок <Icon name="chevron" className="h-4 w-4" />
                 </Link>
               )}
-              <Link href={exitHref} className="btn-secondary py-3.5">К списку уроков</Link>
+              <Link href={exitHref} className="btn-secondary py-3.5">К пути обучения</Link>
               {steps.length > 0 && (
                 <button type="button" onClick={() => go(0)} className="btn-ghost">Пройти ещё раз</button>
               )}

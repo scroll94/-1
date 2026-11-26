@@ -5,10 +5,13 @@ import { ROLE_LABELS, SITE_NAME } from "@/lib/utils";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { profile } = await getSession();
-  const links = [
-    { href: "/", label: "Главная", icon: "home" },
-    { href: "/classes", label: profile.role === "admin" ? "Все классы" : "Мои классы", icon: "layers" },
-  ];
+  const links =
+    profile.role === "student"
+      ? [{ href: "/", label: "Направления", icon: "home" }]
+      : [
+          { href: "/", label: "Главная", icon: "home" },
+          { href: "/classes", label: profile.role === "admin" ? "Все группы" : "Мои группы", icon: "layers" },
+        ];
   if (profile.role === "student") links.push({ href: "/grades", label: "Мои оценки", icon: "award" });
   if (profile.role === "admin") {
     links.push({ href: "/admin/access", label: "Выдать доступ", icon: "key" });

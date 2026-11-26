@@ -4,6 +4,7 @@ import { Flash, type SP } from "@/components/Flash";
 import { Icon } from "@/components/Icon";
 import { EmptyState, PageHeader, classGradient } from "@/components/ui";
 import type { Row } from "@/lib/utils";
+import { DIRECTION_OPTIONS, directionOf } from "@/lib/directions";
 import { createClass } from "./actions";
 
 export default async function AdminClassesPage({ searchParams }: { searchParams: SP }) {
@@ -12,7 +13,7 @@ export default async function AdminClassesPage({ searchParams }: { searchParams:
   const [{ data: classesData }, { data: teachersData }] = await Promise.all([
     supabase
       .from("classes")
-      .select("id, name, join_code, teacher:profiles!classes_teacher_id_fkey(full_name), class_students(count)")
+      .select("id, name, join_code, direction, teacher:profiles!classes_teacher_id_fkey(full_name), class_students(count)")
       .order("name"),
     supabase.from("profiles").select("id, full_name").in("role", ["teacher", "admin"]).order("full_name"),
   ]);
@@ -26,7 +27,15 @@ export default async function AdminClassesPage({ searchParams }: { searchParams:
 
       <section className="card">
         <h2 className="mb-4">Новая группа</h2>
-        <form action={createClass} className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+        <form action={createClass} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end">
+          <div>
+            <label className="label">Направление</label>
+            <select name="direction" className="input" defaultValue="code">
+              {DIRECTION_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+            </select>
+          </div>
           <div>
             <label className="label">Название</label>
             <input name="name" className="input" placeholder="Программирование и ИИ — поток 1" required />
@@ -57,6 +66,7 @@ export default async function AdminClassesPage({ searchParams }: { searchParams:
             <Link key={c.id} href={`/admin/classes/${c.id}`} className="card-link overflow-hidden">
               <div className={`h-2 bg-gradient-to-r ${classGradient(c.id)}`} />
               <div className="p-5">
+                <div className="text-xs font-semibold text-indigo-600">{directionOf(c.direction)?.title ?? "Другое"}</div>
                 <div className="text-lg font-semibold">{c.name}</div>
                 <div className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
                   <Icon name="school" className="h-4 w-4" /> {c.teacher?.full_name ?? "Учитель не назначен"}

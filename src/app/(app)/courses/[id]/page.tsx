@@ -23,7 +23,7 @@ export default async function CoursePage({
   if (!course) notFound();
   const c = course as Row;
   const editor = await canEditClass(c.class_id);
-  const lessons = await courseProgress(supabase, id, profile.id, editor);
+  const lessons = await courseProgress(supabase, c.class_id, id, profile.id, editor);
   const tracked = lessons.filter((l) => l.steps > 0);
   const completedCount = tracked.filter((l) => l.completed).length;
   const pct = tracked.length ? Math.round((completedCount / tracked.length) * 100) : 0;

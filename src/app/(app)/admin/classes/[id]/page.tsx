@@ -7,6 +7,7 @@ import { Icon } from "@/components/Icon";
 import { JoinCode } from "@/components/JoinCode";
 import { Avatar, EmptyState, PageHeader } from "@/components/ui";
 import { emailToLogin, type Row } from "@/lib/utils";
+import { DIRECTION_OPTIONS } from "@/lib/directions";
 import { addStudents, deleteClass, removeStudent, updateClass } from "../actions";
 
 export default async function AdminClassPage({
@@ -19,7 +20,7 @@ export default async function AdminClassPage({
   const { id } = await params;
   const sp = await searchParams;
   const { supabase } = await requireRole("admin");
-  const { data: cls } = await supabase.from("classes").select("id, name, teacher_id, join_code").eq("id", id).single();
+  const { data: cls } = await supabase.from("classes").select("id, name, teacher_id, join_code, direction, description").eq("id", id).single();
   if (!cls) notFound();
 
   const [{ data: teachersData }, { data: membersData }, { data: studentsData }] = await Promise.all([
@@ -51,8 +52,17 @@ export default async function AdminClassPage({
 
       <section className="card">
         <h2 className="mb-4">Настройки</h2>
-        <form action={updateClass} className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+        <form action={updateClass} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end">
           <input type="hidden" name="id" value={id} />
+          <input type="hidden" name="description" value={cls.description ?? ""} />
+          <div>
+            <label className="label">Направление</label>
+            <select name="direction" defaultValue={cls.direction ?? "other"} className="input">
+              {DIRECTION_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+            </select>
+          </div>
           <div>
             <label className="label">Название</label>
             <input name="name" defaultValue={cls.name} className="input" required />

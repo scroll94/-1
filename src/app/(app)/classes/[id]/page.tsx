@@ -7,6 +7,9 @@ import { JoinCode } from "@/components/JoinCode";
 import { StatusBadge } from "@/components/StatusBadge";
 import { EmptyState, classGradient } from "@/components/ui";
 import { formatDate, type Row } from "@/lib/utils";
+import { classPath } from "@/lib/progress";
+import { directionOf } from "@/lib/directions";
+import { LearningPath } from "@/components/LearningPath";
 import { createCourse } from "../../actions";
 
 export default async function ClassPage({
@@ -21,12 +24,82 @@ export default async function ClassPage({
   const { supabase, profile } = await getSession();
   const { data: clsData } = await supabase
     .from("classes")
-    .select("id, name, join_code, teacher:profiles!classes_teacher_id_fkey(full_name)")
+    .select("id, name, join_code, direction, description, teacher:profiles!classes_teacher_id_fkey(full_name)")
     .eq("id", id)
     .maybeSingle();
   if (!clsData) notFound();
   const cls = clsData as Row;
   const editor = await canEditClass(id);
+
+  // ---------- Ученик: путь обучения как в Duolingo ----------
+  if (!editor) {
+    const d = directionOf(cls.direction);
+    const [topics, { data: asg }, { data: mySubs }] = await Promise.all([
+      classPath(supabase, id, profile.id, false),
+      supabase.from("assignments").select("id, title, due_at").eq("class_id", id).order("due_at", { ascending: true, nullsFirst: false }),
+      supabase.from("submissions").select("assignment_id, status, score").eq("student_id", profile.id),
+    ]);
+    const lessons = topics.flatMap((t) => t.lessons).filter((l) => l.steps > 0);
+    const doneCount = lessons.filter((l) => l.completed).length;
+    const pct = lessons.length ? Math.round((doneCount / lessons.length) * 100) : 0;
+    const next = topics.flatMap((t) => t.lessons).find((l) => !l.locked && !l.completed && l.steps > 0);
+    const subMine = new Map(((mySubs ?? []) as Row[]).map((s) => [s.assignment_id, s]));
+    const homework = (asg ?? []) as Row[];
+    return (
+      <div className="mx-auto max-w-2xl space-y-8">
+        <div className={`relative overflow-hidden rounded-3xl bg-gradient-to-br ${d?.gradient ?? "from-night to-night-3"} p-6 text-white sm:p-8`}>
+          <Icon name={d?.icon ?? "book"} className="absolute -right-4 -bottom-6 h-36 w-36 text-white/10" />
+          <Link href="/" className="relative mb-3 inline-flex items-center gap-1 text-sm font-medium text-white/80 hover:text-white">
+            <Icon name="back" className="h-4 w-4" /> Направления
+          </Link>
+          <h1 className="relative text-white">{d?.title ?? cls.name}</h1>
+          {d && cls.name !== d.title && <div className="relative mt-1 text-sm text-white/80">{cls.name}</div>}
+          <div className="relative mt-5 flex items-center gap-3">
+            <div className="h-3 flex-1 overflow-hidden rounded-full bg-white/20">
+              <div className="h-full rounded-full bg-white" style={{ width: `${pct}%` }} />
+            </div>
+            <span className="text-sm font-bold">{pct}%</span>
+          </div>
+          <div className="relative mt-1 text-xs text-white/80">Пройдено {doneCount} из {lessons.length} уроков</div>
+        </div>
+        <Flash error={sp.error} ok={sp.ok} />
+
+        <LearningPath topics={topics} />
+
+        {homework.length > 0 && (
+          <section className="card-flat overflow-hidden">
+            <div className="border-b border-slate-100 px-5 py-4"><h2>Домашние задания</h2></div>
+            <ul className="divide-y divide-slate-100">
+              {homework.map((a) => {
+                const m = subMine.get(a.id);
+                return (
+                  <li key={a.id}>
+                    <Link href={`/assignments/${a.id}`} className="flex items-center gap-3 px-5 py-3.5 text-slate-900 no-underline hover:bg-slate-50">
+                      <Icon name="clipboard" className="h-5 w-5 text-indigo-500" />
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate font-medium">{a.title}</div>
+                        <div className="text-xs text-slate-500">{a.due_at ? `до ${formatDate(a.due_at)}` : "без срока"}</div>
+                      </div>
+                      {m?.status === "graded" && <b className="text-sm">{m.score}</b>}
+                      <StatusBadge status={m?.status} />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
+        {next && (
+          <div className="sticky bottom-4 z-20">
+            <Link href={`/lessons/${next.id}`} className="btn w-full py-4 text-base shadow-xl">
+              {pct > 0 ? "Продолжить" : "Начать"}: {next.title}
+            </Link>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   const [{ data: coursesData }, { data: assignmentsData }] = await Promise.all([
     supabase.from("courses").select("id, title, description, lessons(count)").eq("class_id", id).order("created_at"),

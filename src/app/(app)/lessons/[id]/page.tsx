@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { canEditClass, getSession } from "@/lib/auth";
 import { signedUrls } from "@/lib/storage";
-import { courseProgress } from "@/lib/progress";
+import { classPath } from "@/lib/progress";
 import { Flash } from "@/components/Flash";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Icon } from "@/components/Icon";
@@ -37,15 +37,17 @@ export default async function LessonPage({
     supabase.from("lesson_steps").select("*").eq("lesson_id", id).order("position").order("created_at"),
     supabase.from("materials").select("*").eq("lesson_id", id).order("created_at"),
     supabase.from("assignments").select("id, title, due_at").eq("lesson_id", id).order("due_at"),
-    courseProgress(supabase, l.course_id, profile.id, editor),
+    classPath(supabase, classId, profile.id, editor),
   ]);
+  const allLessons = lessons.flatMap((t) => t.lessons);
   const steps = (stepsData ?? []) as Row[];
   const materials = (matsData ?? []) as Row[];
   const assignments = (asgData ?? []) as Row[];
-  const me = lessons.find((x) => x.id === id);
-  const idx = lessons.findIndex((x) => x.id === id);
-  const nextLesson = lessons[idx + 1];
-  const courseHref = `/courses/${l.course_id}`;
+  const me = allLessons.find((x) => x.id === id);
+  const idx = allLessons.findIndex((x) => x.id === id);
+  const nextLesson = allLessons[idx + 1];
+  const topicIdx = allLessons.filter((x) => x.courseId === l.course_id).findIndex((x) => x.id === id);
+  const courseHref = editor ? `/courses/${l.course_id}` : `/classes/${classId}`;
   const watermark = `${profile.full_name || ""} · ${emailToLogin(profile.email)}`;
 
   // Урок закрыт, пока не пройдены предыдущие
@@ -55,8 +57,8 @@ export default async function LessonPage({
         <EmptyState
           icon="lock"
           title="Урок пока закрыт"
-          text="Сначала пройдите предыдущие уроки курса — этот откроется автоматически."
-          action={<Link href={courseHref} className="btn">К списку уроков</Link>}
+          text="Сначала пройдите предыдущие уроки — этот откроется автоматически."
+          action={<Link href={courseHref} className="btn">К пути обучения</Link>}
         />
       </div>
     );
@@ -175,7 +177,7 @@ export default async function LessonPage({
     <div className="space-y-6">
       <PageHeader
         title={l.title}
-        subtitle={`Урок ${idx + 1} · ${steps.length} шагов`}
+        subtitle={`Урок ${topicIdx + 1} · ${steps.length} шагов`}
         back={{ href: courseHref, label: l.courses?.title ?? "Курс" }}
         actions={
           steps.length > 0 && (
