@@ -43,7 +43,7 @@ export function LearningPath({ topics }: { topics: TopicProgress[] }) {
               <Icon name={topicDone ? "check" : topicLocked ? "lock" : "flag"} className="absolute top-4 right-4 h-7 w-7 text-white/40" />
             </div>
 
-            <ol className="mt-6 flex flex-col items-center gap-5">
+            <ol className="mt-8 flex flex-col items-center gap-12">
               {t.lessons.map((l) => {
                 const offset = OFFSETS[n++ % OFFSETS.length];
                 const state = l.locked ? "locked" : l.completed ? "done" : l.id === currentId ? "current" : "open";
@@ -56,7 +56,7 @@ export function LearningPath({ topics }: { topics: TopicProgress[] }) {
                 const circle = (
                   <span className="relative flex flex-col items-center">
                     {state === "current" && (
-                      <span className="absolute -top-11 animate-bounce rounded-xl border-2 border-slate-200 bg-white px-3 py-1 text-xs font-bold whitespace-nowrap text-night shadow-sm">
+                      <span className="absolute -top-10 animate-bounce rounded-xl border-2 border-slate-200 bg-white px-3 py-1 text-xs font-bold whitespace-nowrap text-night shadow-sm">
                         Начать
                       </span>
                     )}
