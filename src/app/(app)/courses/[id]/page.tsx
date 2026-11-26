@@ -40,7 +40,9 @@ export default async function CoursePage({
             <div className="relative h-16 w-16 shrink-0">
               <svg viewBox="0 0 36 36" className="h-16 w-16 -rotate-90">
                 <circle cx="18" cy="18" r="15.5" fill="none" stroke="#e2e8f0" strokeWidth="4" />
-                <circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" className="text-emerald-500" strokeDasharray={`${(pct / 100) * 97.4} 97.4`} />
+                {pct > 0 && (
+                  <circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" className="text-emerald-500" strokeDasharray={`${(pct / 100) * 97.4} 97.4`} />
+                )}
               </svg>
               <span className="absolute inset-0 flex items-center justify-center text-sm font-bold">{pct}%</span>
             </div>
@@ -90,7 +92,7 @@ export default async function CoursePage({
                 );
                 return (
                   <li key={l.id} className="relative pb-2">
-                    {i < lessons.length - 1 && <span aria-hidden className="absolute top-16 left-[39px] h-[calc(100%-3.5rem)] w-1 rounded bg-slate-200" />}
+                    {i < lessons.length - 1 && <span aria-hidden className="absolute top-[74px] left-[38px] h-[calc(100%-4rem)] w-1 rounded bg-slate-200" />}
                     {state === "locked" ? inner : <Link href={`/lessons/${l.id}`} className="block text-inherit no-underline">{inner}</Link>}
                   </li>
                 );
