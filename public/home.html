@@ -470,6 +470,10 @@ h1, h2, h3 { text-wrap: balance; }
 .dir-body > p { margin: 0; color: var(--muted); font-size: .98rem; }
 .dir-project { margin: auto 0 0; padding-top: 1rem; display: grid; gap: .35rem; border-top: 1px dashed color-mix(in srgb, var(--accent) 38%, transparent); font-size: .94rem; color: var(--milk); }
 .dir-project span { font: 600 .66rem/1 var(--font-display); letter-spacing: .15em; text-transform: uppercase; color: var(--accent); }
+.dir-topics { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; margin-top: .9rem; min-height: 44px; padding: 0 1.1rem; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); color: var(--milk); background: color-mix(in srgb, var(--accent) 12%, transparent); font: 600 .9rem/1 var(--font-body); text-decoration: none; transition: background .25s, border-color .25s, transform .25s; position: relative; z-index: 2; }
+.dir-topics:hover { background: color-mix(in srgb, var(--accent) 24%, transparent); border-color: var(--accent); }
+.dir-topics::after { content: "→"; transition: transform .25s; }
+.dir-topics:hover::after { transform: translateX(3px); }
 .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .2rem 0 0; padding: 0; list-style: none; }
 .chips li { padding: .32rem .7rem; border-radius: 999px; font-size: .78rem; line-height: 1.2; border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent); color: color-mix(in srgb, var(--accent) 55%, var(--milk)); }
 
@@ -979,6 +983,7 @@ h1, h2, h3 { text-wrap: balance; }
               <p class="dir-sub">Чему научится</p>
               <ul class="learn"><li>Программировать с нуля</li><li>Делать сайты с анимацией и 3D</li><li>Грамотно пользоваться ИИ</li></ul>
               <p class="dir-project"><span>В итоге</span>Свой сайт на тему, которую выберет сам</p>
+              <a class="dir-topics" href="/program/code">Посмотреть темы</a>
             </div>
           </div>
         </div>
@@ -997,6 +1002,7 @@ h1, h2, h3 { text-wrap: balance; }
               <p class="dir-sub">Чему научится</p>
               <ul class="learn"><li>Разбираться в алгебре и графиках</li><li>Решать задачи по геометрии и на логику</li><li>Готовиться к контрольным и олимпиадам</li></ul>
               <p class="dir-project"><span>В итоге</span>Понимает формулы и уверенно решает задачи</p>
+              <a class="dir-topics" href="/program/math">Посмотреть темы</a>
             </div>
           </div>
         </div>
@@ -1015,6 +1021,7 @@ h1, h2, h3 { text-wrap: balance; }
               <p class="dir-sub">Чему научится</p>
               <ul class="learn"><li>Моделировать в Blender</li><li>Делать игры в Roblox Studio</li><li>Создавать игры на Godot</li></ul>
               <p class="dir-project"><span>В итоге</span>Своя игра со своими 3D-моделями</p>
+              <a class="dir-topics" href="/program/games">Посмотреть темы</a>
             </div>
           </div>
         </div>
