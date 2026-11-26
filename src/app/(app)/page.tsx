@@ -244,7 +244,7 @@ function PageTop({ hello, isAdmin }: { hello: string; isAdmin: boolean }) {
       </div>
       <div className="flex flex-wrap gap-2">
         <Link href="/classes" className="btn-secondary"><Icon name="layers" className="h-4 w-4" />Классы</Link>
-        {isAdmin && <Link href="/admin/users" className="btn"><Icon name="userPlus" className="h-4 w-4" />Пользователи</Link>}
+        {isAdmin && <Link href="/admin/access" className="btn"><Icon name="key" className="h-4 w-4" />Выдать доступ</Link>}
       </div>
     </div>
   );

@@ -55,3 +55,30 @@ export function isValidLogin(v: string) {
   const s = v.trim().toLowerCase();
   return /^[a-z0-9._-]{3,32}$/.test(s) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 }
+
+export const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP || "77055823688";
+export const LANDING_URL = process.env.NEXT_PUBLIC_LANDING_URL || "https://scroll94.github.io/Shanyrak-Academy/";
+export const REGISTRATION_OPEN = process.env.NEXT_PUBLIC_ALLOW_REGISTRATION === "true";
+
+const TRANSLIT: Record<string, string> = {
+  а: "a", ә: "a", б: "b", в: "v", г: "g", ғ: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z", и: "i", й: "i", і: "i",
+  к: "k", қ: "k", л: "l", м: "m", н: "n", ң: "n", о: "o", ө: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ұ: "u",
+  ү: "u", ф: "f", х: "h", һ: "h", ц: "ts", ч: "ch", ш: "sh", щ: "sh", ъ: "", ы: "y", ь: "", э: "e", ю: "yu", я: "ya",
+};
+
+/** «Сундетов Арстан» → «arstan.s» (имя + первая буква фамилии). */
+export function loginFromName(fullName: string) {
+  const tr = (w: string) => [...w.toLowerCase()].map((c) => TRANSLIT[c] ?? c).join("").replace(/[^a-z0-9]/g, "");
+  const words = fullName.trim().split(/\s+/).map(tr).filter(Boolean);
+  if (!words.length) return "student";
+  const [a, b] = words.length > 1 ? [words[1], words[0]] : [words[0], ""];
+  return (b ? `${a}.${b[0]}` : a).slice(0, 24) || "student";
+}
+
+/** Пароль без похожих символов (0/O, 1/l). */
+export function generatePassword(length = 8) {
+  const chars = "abcdefghjkmnpqrstuvwxyz23456789";
+  const bytes = new Uint8Array(length);
+  crypto.getRandomValues(bytes);
+  return [...bytes].map((b) => chars[b % chars.length]).join("");
+}

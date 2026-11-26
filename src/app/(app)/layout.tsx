@@ -11,9 +11,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   ];
   if (profile.role === "student") links.push({ href: "/grades", label: "Мои оценки", icon: "award" });
   if (profile.role === "admin") {
+    links.push({ href: "/admin/access", label: "Выдать доступ", icon: "key" });
     links.push({ href: "/admin/users", label: "Пользователи", icon: "users" });
-    links.push({ href: "/admin/classes", label: "Управление классами", icon: "shield" });
+    links.push({ href: "/admin/classes", label: "Курсы и группы", icon: "shield" });
   }
+  links.push({ href: "/profile", label: "Профиль", icon: "edit" });
 
   return (
     <div className="min-h-screen lg:flex">

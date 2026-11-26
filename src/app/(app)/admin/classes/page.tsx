@@ -21,15 +21,15 @@ export default async function AdminClassesPage({ searchParams }: { searchParams:
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Управление классами" subtitle="Создавайте классы, назначайте учителей и добавляйте учеников." />
+      <PageHeader title="Курсы и группы" subtitle="Группа — это поток учеников с учителем. Внутри группы — курсы и уроки." />
       <Flash error={sp.error} ok={sp.ok} />
 
       <section className="card">
-        <h2 className="mb-4">Новый класс</h2>
+        <h2 className="mb-4">Новая группа</h2>
         <form action={createClass} className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
           <div>
             <label className="label">Название</label>
-            <input name="name" className="input" placeholder="7 «А» — математика" required />
+            <input name="name" className="input" placeholder="Программирование и ИИ — поток 1" required />
           </div>
           <div>
             <label className="label">Учитель</label>

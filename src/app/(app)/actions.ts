@@ -56,7 +56,7 @@ export async function createLesson(fd: FormData) {
     .select("id")
     .single();
   if (error) redirect(withMsg(`/courses/${courseId}`, "error", error.message));
-  redirect(withMsg(`/lessons/${data.id}`, "ok", "Урок создан. Загрузите видео и материалы."));
+  redirect(withMsg(`/lessons/${data.id}`, "ok", "Урок создан. Добавьте шаги: видео, теорию и вопросы."));
 }
 
 export async function updateLesson(fd: FormData) {
@@ -77,7 +77,8 @@ export async function deleteLesson(fd: FormData) {
   const id = str(fd, "id");
   const courseId = str(fd, "course_id");
   const { data: mats } = await supabase.from("materials").select("storage_path").eq("lesson_id", id);
-  const paths = (mats ?? []).map((m) => m.storage_path).filter(Boolean) as string[];
+  const { data: stepVideos } = await supabase.from("lesson_steps").select("video_path").eq("lesson_id", id);
+  const paths = [...(mats ?? []).map((m) => m.storage_path), ...(stepVideos ?? []).map((s) => s.video_path)].filter(Boolean) as string[];
   const { error } = await supabase.from("lessons").delete().eq("id", id);
   if (error) redirect(withMsg(`/lessons/${id}`, "error", error.message));
   if (paths.length) await supabase.storage.from("materials").remove(paths);

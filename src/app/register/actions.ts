@@ -2,9 +2,10 @@
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { isValidLogin, loginToEmail } from "@/lib/utils";
+import { REGISTRATION_OPEN, isValidLogin, loginToEmail } from "@/lib/utils";
 
 export async function register(_prev: string | null, fd: FormData): Promise<string | null> {
+  if (!REGISTRATION_OPEN) return "Регистрация закрыта — доступ выдаёт администратор";
   const fullName = String(fd.get("full_name") ?? "").trim();
   const login = String(fd.get("login") ?? "").trim().toLowerCase();
   const password = String(fd.get("password") ?? "");

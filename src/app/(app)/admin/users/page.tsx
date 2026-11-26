@@ -42,10 +42,10 @@ export default async function UsersPage({
     <div>
       <PageHeader
         title="Пользователи"
-        subtitle="Ученики могут регистрироваться сами. Здесь вы назначаете роли и сбрасываете пароли."
+        subtitle="Роли, сброс паролей и удаление. Новым ученикам доступ выдаётся в разделе «Выдать доступ»."
         actions={
-          <a href="#new-user" className="btn">
-            <Icon name="userPlus" className="h-4 w-4" /> Добавить
+          <a href="/admin/access" className="btn">
+            <Icon name="key" className="h-4 w-4" /> Выдать доступ
           </a>
         }
       />

@@ -1,13 +1,36 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Onest Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Unbounded Variable", "Onest Variable", ui-sans-serif, sans-serif;
+
+  /* Фирменная палитра Шаңырақ Code (основной цвет — ночной синий) */
+  --color-indigo-50: #eef4ff;
+  --color-indigo-100: #dce7ff;
+  --color-indigo-200: #bccfff;
+  --color-indigo-300: #8eaaf7;
+  --color-indigo-400: #5f84ea;
+  --color-indigo-500: #3d65d8;
+  --color-indigo-600: #2a4ec0;
+  --color-indigo-700: #213f9c;
+  --color-indigo-800: #1b337c;
+  --color-indigo-900: #172856;
+  --color-indigo-950: #0a1430;
+
+  --color-night: #0a1430;
+  --color-night-2: #0f1c40;
+  --color-night-3: #172856;
+  --color-gold: #e8b64a;
+  --color-gold-soft: #f4d48a;
+  --color-sky: #3cc6dc;
+  --color-felt: #e65f43;
+  --color-milk: #f4ecdf;
 }
 
 @layer base {
   html { -webkit-tap-highlight-color: transparent; }
   body { @apply bg-[#f5f6fb] text-slate-900 antialiased; }
-  h1 { @apply text-2xl font-bold tracking-tight sm:text-[28px]; }
+  h1 { @apply font-display text-[22px] leading-tight font-bold tracking-tight sm:text-[28px]; }
   h2 { @apply text-base font-semibold text-slate-900; }
   a { @apply text-indigo-600 hover:text-indigo-700; }
   ::selection { @apply bg-indigo-100; }
@@ -43,4 +66,8 @@
 
   .tab { @apply inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-600 no-underline transition hover:bg-white hover:text-slate-900; }
   .tab-active { @apply bg-white text-slate-900 shadow-sm; }
+}
+
+@media print {
+  .protected { display: none !important; }
 }

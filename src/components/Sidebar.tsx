@@ -27,20 +27,20 @@ export function Sidebar({
   const initials = userName.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "?";
 
   const brand = (
-    <Link href="/" className="flex items-center gap-2.5 text-slate-900 no-underline hover:text-slate-900">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-sm shadow-indigo-500/30">
+    <Link href="/" className="flex items-center gap-2.5 text-white no-underline hover:text-white">
+      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gold text-night shadow-sm shadow-gold/30">
         <Icon name="school" className="h-5 w-5" />
       </span>
-      <span className="truncate text-lg font-bold tracking-tight">{siteName}</span>
+      <span className="font-display truncate text-[15px] font-bold tracking-tight">{siteName}</span>
     </Link>
   );
 
   return (
     <>
       {/* Мобильная шапка */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 flex h-[60px] items-center justify-between bg-night px-4 lg:hidden">
         {brand}
-        <button onClick={() => setOpen(true)} className="btn-ghost -mr-2 p-2" aria-label="Открыть меню">
+        <button onClick={() => setOpen(true)} className="-mr-2 rounded-xl p-2 text-white/80 hover:bg-white/10 hover:text-white" aria-label="Открыть меню">
           <Icon name="menu" className="h-6 w-6" />
         </button>
       </header>
@@ -48,13 +48,13 @@ export function Sidebar({
       {open && <div className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden" onClick={() => setOpen(false)} />}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-64 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-night text-white transition-transform duration-200 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-64 lg:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div className="flex items-center justify-between px-5 py-5">
           {brand}
-          <button onClick={() => setOpen(false)} className="btn-ghost -mr-2 p-2 lg:hidden" aria-label="Закрыть меню">
+          <button onClick={() => setOpen(false)} className="-mr-2 rounded-xl p-2 text-white/70 hover:bg-white/10 lg:hidden" aria-label="Закрыть меню">
             <Icon name="x" />
           </button>
         </div>
@@ -66,26 +66,28 @@ export function Sidebar({
                 key={l.href}
                 href={l.href}
                 className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium no-underline transition ${
-                  active ? "bg-indigo-50 text-indigo-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  active ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/5 hover:text-white"
                 }`}
               >
-                <Icon name={l.icon} className={`h-5 w-5 ${active ? "text-indigo-600" : "text-slate-400"}`} />
+                <Icon name={l.icon} className={`h-5 w-5 ${active ? "text-gold" : "text-slate-400"}`} />
                 {l.label}
               </Link>
             );
           })}
         </nav>
-        <div className="border-t border-slate-100 p-3">
+        <div className="border-t border-white/10 p-3">
           <div className="flex items-center gap-3 rounded-xl px-2 py-2">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700">
-              {initials}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-semibold">{userName}</div>
-              <div className="text-xs text-slate-500">{roleLabel}</div>
-            </div>
+            <Link href="/profile" className="flex min-w-0 flex-1 items-center gap-3 text-white no-underline hover:text-white">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold-soft text-sm font-semibold text-night">
+                {initials}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-sm font-semibold">{userName}</div>
+                <div className="text-xs text-slate-400">{roleLabel}</div>
+              </div>
+            </Link>
             <form action={logout}>
-              <button className="btn-ghost p-2" title="Выйти" aria-label="Выйти">
+              <button className="rounded-xl p-2 text-slate-400 hover:bg-white/10 hover:text-white" title="Выйти" aria-label="Выйти">
                 <Icon name="logout" className="h-5 w-5" />
               </button>
             </form>
