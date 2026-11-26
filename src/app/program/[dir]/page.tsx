@@ -1,66 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { loadTopics, type CatalogTopic as Topic } from "@/lib/catalog";
 import { DIRECTIONS } from "@/lib/directions";
-import { FALLBACK_PROGRAM } from "@/lib/program-fallback";
 import { Icon } from "@/components/Icon";
 import { WHATSAPP } from "@/lib/utils";
 
 export const revalidate = 60;
 
 const ACCENT: Record<string, string> = { code: "#e8b64a", math: "#3cc6dc", games: "#e65f43" };
-
-type Topic = { title: string; text: string; lessons: { title: string; video: number; theory: number; quiz: number }[] };
-
-/** Темы направления из системы (только названия — без содержимого уроков). */
-async function loadTopics(dir: string): Promise<Topic[]> {
-  try {
-    const admin = createAdminClient();
-    const { data: classes } = await admin.from("classes").select("id").eq("direction", dir);
-    if (!classes?.length) return [];
-    const { data: courses } = await admin
-      .from("courses")
-      .select("id, class_id, title, description, created_at")
-      .in("class_id", classes.map((c) => c.id))
-      .order("created_at");
-    if (!courses?.length) return [];
-    const { data: lessons } = await admin
-      .from("lessons")
-      .select("id, course_id, title, position, created_at")
-      .in("course_id", courses.map((c) => c.id))
-      .order("position")
-      .order("created_at");
-    const { data: steps } = lessons?.length
-      ? await admin.from("lesson_steps").select("lesson_id, kind").in("lesson_id", lessons.map((l) => l.id))
-      : { data: [] };
-    // Берём группу с наибольшим числом уроков (основной поток)
-    const count = new Map<string, number>();
-    for (const l of lessons ?? []) {
-      const cid = courses.find((c) => c.id === l.course_id)?.class_id;
-      if (cid) count.set(cid, (count.get(cid) ?? 0) + 1);
-    }
-    const main = [...count.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? courses[0].class_id;
-    return courses
-      .filter((c) => c.class_id === main)
-      .map((c) => ({
-        title: c.title,
-        text: c.description ?? "",
-        lessons: (lessons ?? [])
-          .filter((l) => l.course_id === c.id)
-          .map((l) => {
-            const ks = (steps ?? []).filter((s) => s.lesson_id === l.id).map((s) => s.kind);
-            return {
-              title: l.title,
-              video: ks.filter((k) => k === "video").length,
-              theory: ks.filter((k) => k === "theory").length,
-              quiz: ks.filter((k) => k === "quiz").length,
-            };
-          }),
-      }));
-  } catch {
-    return [];
-  }
-}
 
 export async function generateMetadata({ params }: { params: Promise<{ dir: string }> }) {
   const { dir } = await params;
@@ -73,8 +20,7 @@ export default async function ProgramPage({ params }: { params: Promise<{ dir: s
   const d = DIRECTIONS[dir as keyof typeof DIRECTIONS];
   if (!d) notFound();
   const accent = ACCENT[dir];
-  const fromSystem = await loadTopics(dir);
-  const topics: Topic[] = fromSystem.length ? fromSystem : FALLBACK_PROGRAM[dir].map((t) => ({ ...t, lessons: [] }));
+  const { topics } = await loadTopics(dir);
   const lessonsTotal = topics.reduce((n, t) => n + t.lessons.length, 0);
   const wa = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Сәлем! Хочу на бесплатный пробный урок по направлению «${d.title}».`)}`;
 

@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/setup", "/register", "/program"];
+const PUBLIC_PATHS = ["/login", "/setup", "/register", "/program", "/welcome"];
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -31,9 +31,9 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  // Главная для гостей — лендинг Шаңырақ Code
+  // Главная для гостей — лендинг Шаңырақ Code (страница /welcome)
   if (!user && path === "/") {
-    return NextResponse.rewrite(new URL("/home.html", request.url));
+    return NextResponse.rewrite(new URL("/welcome", request.url));
   }
   if (!user && !PUBLIC_PATHS.some((p) => path.startsWith(p))) {
     const url = request.nextUrl.clone();

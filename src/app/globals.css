@@ -71,3 +71,18 @@
 @media print {
   .protected { display: none !important; }
 }
+
+/* ---------- Лендинг ---------- */
+@layer components {
+  .lp-btn { @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold no-underline transition active:scale-[0.98]; }
+  .lp-btn-gold { @apply bg-gold text-night shadow-[0_14px_40px_-14px_rgba(232,182,74,0.8)] hover:bg-gold-soft hover:text-night; }
+  .lp-btn-ghost { @apply border border-white/15 bg-white/[0.04] text-milk hover:border-white/30 hover:bg-white/[0.08] hover:text-milk; }
+  .lp-label { @apply mb-1.5 block text-sm font-medium text-slate-300; }
+  .lp-input { @apply min-h-12 w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 text-[15px] text-milk outline-none transition placeholder:text-slate-500 focus:border-gold/60 focus:ring-4 focus:ring-gold/15; }
+  .lp-input option { @apply bg-night-2 text-milk; }
+  .lp-eyebrow { @apply text-xs font-bold tracking-[0.2em] text-gold uppercase; }
+  .lp-h2 { @apply font-display mt-3 text-[26px] leading-tight font-bold text-milk sm:text-4xl; }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+@keyframes lp-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
