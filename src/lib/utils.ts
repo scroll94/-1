@@ -57,7 +57,7 @@ export function isValidLogin(v: string) {
 }
 
 export const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP || "77055823688";
-export const LANDING_URL = process.env.NEXT_PUBLIC_LANDING_URL || "https://scroll94.github.io/Shanyrak-Academy/";
+export const LANDING_URL = process.env.NEXT_PUBLIC_LANDING_URL || "/";
 export const REGISTRATION_OPEN = process.env.NEXT_PUBLIC_ALLOW_REGISTRATION === "true";
 
 const TRANSLIT: Record<string, string> = {
